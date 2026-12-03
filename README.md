@@ -14,6 +14,7 @@ I build projects that turn data into understandable results — from URL analysi
 
 | Project | What it does | Built with |
 | --- | --- | --- |
+| [mcp-inj-bench](https://github.com/orkun022/mcp-inj-bench) | Evaluates LLM agents' resilience to indirect prompt injection and tests a rule-based safeguard for sensitive tool calls | Python, AgentDojo, Ollama |
 | [PhishGuard-AI](https://github.com/orkun022/PhishGuard-AI) | URL feature extraction, ML model comparison, and a Streamlit analysis workspace | Python, scikit-learn, XGBoost, Streamlit |
 | [NetShield-AI](https://github.com/orkun022/NetShield-AI) | Binary traffic classification and anomaly detection experiments | Python, scikit-learn, Pandas, Streamlit |
 | [FitTrack](https://github.com/orkun022/fitness-tracker) | Workout, nutrition, and training-program tracking | JavaScript, Chart.js, localStorage, PWA |
