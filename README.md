@@ -10,6 +10,10 @@ I build projects that turn data into understandable results — from URL analysi
 
 </div>
 
+<div align="center">
+  <img src="./terminal.svg" alt="Live Linux Terminal" width="100%" />
+</div>
+
 ## Selected projects
 
 | Project | What it does | Built with |

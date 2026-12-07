@@ -1,0 +1,47 @@
+name: Update Live Linux Terminal
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-profile-terminal
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate Terminal SVG
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TERMINAL_BIRTH_DATE: ${{ secrets.TERMINAL_BIRTH_DATE }}
+        run: python generate_terminal.py
+
+      - name: Commit and push updated SVG
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add terminal.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update live terminal stats"
+            git push origin HEAD:master
+          fi
