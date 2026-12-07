@@ -42,14 +42,6 @@
   <text x="310" y="245" class="key">Shell: <tspan class="value">Bash</tspan></text>
   <text x="310" y="268" class="key">Languages: <tspan class="value">Python, JavaScript, C++</tspan></text>
   <text x="310" y="291" class="key">Last Sync: <tspan class="value">2026-12-07 07:40:23 UTC</tspan></text>
-  <rect x="310" y="352" width="34" height="16" fill="#1e293b"/>
-  <rect x="344" y="352" width="34" height="16" fill="#ef4444"/>
-  <rect x="378" y="352" width="34" height="16" fill="#22c55e"/>
-  <rect x="412" y="352" width="34" height="16" fill="#eab308"/>
-  <rect x="446" y="352" width="34" height="16" fill="#3b82f6"/>
-  <rect x="480" y="352" width="34" height="16" fill="#a855f7"/>
-  <rect x="514" y="352" width="34" height="16" fill="#06b6d4"/>
-  <rect x="548" y="352" width="34" height="16" fill="#f8fafc"/>
   <text x="35" y="405" class="prompt">orkun022@github:~$ <tspan class="value">neofetch --live</tspan></text>
   <rect x="328" y="392" width="9" height="16" class="cursor"/>
 </svg>

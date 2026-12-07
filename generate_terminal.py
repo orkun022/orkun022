@@ -33,7 +33,6 @@ ASCII_ART = (
     r"      /_______\      ",
     r"     [ LINUX DEV ]   ",
 )
-PALETTE = ("#1e293b", "#ef4444", "#22c55e", "#eab308", "#3b82f6", "#a855f7", "#06b6d4", "#f8fafc")
 
 
 def get_github_stats(username):
@@ -111,10 +110,6 @@ def generate_svg():
         f'<tspan class="value">{html.escape(value)}</tspan></text>'
         for index, (label, value) in enumerate((label, value) for label, value in lines if value)
     )
-    palette_svg = "\n  ".join(
-        f'<rect x="{310 + index * 34}" y="352" width="34" height="16" fill="{color}"/>'
-        for index, color in enumerate(PALETTE)
-    )
     cmd = "neofetch --live"
     svg = f"""<svg width="840" height="430" viewBox="0 0 840 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title">
   <title id="title">Live Linux Terminal for {display_name}</title>
@@ -142,7 +137,6 @@ def generate_svg():
   <text x="310" y="85" class="header">{display_name}</text>
   <text x="310" y="107" class="muted">-------------------------</text>
   {info_svg}
-  {palette_svg}
   <text x="35" y="405" class="prompt">{display_name}:~$ <tspan class="value">{cmd}</tspan></text>
   <rect x="{41 + round((len(DISPLAY_NAME) + 4 + len(cmd)) * 8.43)}" y="392" width="9" height="16" class="cursor"/>
 </svg>
