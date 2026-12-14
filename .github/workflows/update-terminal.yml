@@ -3,6 +3,7 @@ name: Update Live Linux Terminal
 on:
   schedule:
     - cron: "0 0 * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
   push:
     branches:
@@ -30,17 +31,33 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Update terminal SVG
+        id: terminal
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TERMINAL_BIRTH_DATE: ${{ secrets.TERMINAL_BIRTH_DATE }}
+          STATS_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule == '7,22,37,52 * * * *' }}
+        run: |
+          if [[ "$STATS_ONLY" == "true" ]]; then
+            python generate_terminal.py --if-stats-changed
+          else
+            python generate_terminal.py
+          fi
+
+          git add terminal.svg
+          if ! git diff --cached --quiet -- terminal.svg || [[ ! -s terminal.png || ! -s terminal-animated.png ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install image tools
+        if: steps.terminal.outputs.changed == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends ffmpeg inkscape
 
       - name: Generate terminal images
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TERMINAL_BIRTH_DATE: ${{ secrets.TERMINAL_BIRTH_DATE }}
+        if: steps.terminal.outputs.changed == 'true'
         run: |
-          python generate_terminal.py
           inkscape terminal.svg --export-area-page --export-width=1680 --export-filename=terminal.png
 
           frames="$(mktemp -d)"
@@ -51,6 +68,7 @@ jobs:
             -plays 0 -f apng terminal-animated.png
 
       - name: Commit and push updated terminal images
+        if: steps.terminal.outputs.changed == 'true'
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"

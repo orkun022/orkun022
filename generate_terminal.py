@@ -1,9 +1,11 @@
+import argparse
 import html
 import json
 import os
 import urllib.request
 from datetime import date, datetime, time, timezone
 from pathlib import Path
+from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
 # ================= AYARLAR =================
@@ -86,16 +88,37 @@ def calculate_uptime(birth_date, now):
     return f"{years}y {elapsed.days}d {hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
-def generate_svg():
+def stats_match(svg_path, stats_lines):
+    namespaces = {"svg": "http://www.w3.org/2000/svg"}
+    try:
+        text_elements = ElementTree.parse(svg_path).findall("svg:text", namespaces)
+    except (FileNotFoundError, ElementTree.ParseError):
+        return False
+
+    current_values = {
+        element.text: element.findtext("svg:tspan", namespaces=namespaces)
+        for element in text_elements
+    }
+    return all(current_values.get(f"{label}: ") == value for label, value in stats_lines)
+
+
+def generate_svg(if_stats_changed=False):
     repos, stars, followers = get_github_stats(USERNAME)
+    stats_lines = (
+        ("Packages", f"{repos} (public repos)"),
+        ("Stars", f"{stars} ★ | {followers} followers"),
+    )
+    svg_path = Path(__file__).with_name("terminal.svg")
+    if if_stats_changed and stats_match(svg_path, stats_lines):
+        return
+
     now = datetime.now(timezone.utc)
     display_name = html.escape(DISPLAY_NAME)
     lines = [
         ("OS", OS_INFO),
         ("Host", HOST_INFO),
         ("Uptime", calculate_uptime(BIRTH_DATE, now)),
-        ("Packages", f"{repos} (public repos)"),
-        ("Stars", f"{stars} ★ | {followers} followers"),
+        *stats_lines,
         ("Shell", SHELL_INFO),
         ("Editor", IDE_INFO),
         ("Languages", LANGUAGES),
@@ -141,8 +164,11 @@ def generate_svg():
   <rect x="{41 + round((len(DISPLAY_NAME) + 4 + len(cmd)) * 8.43)}" y="392" width="9" height="16" id="terminal-cursor" class="cursor"/>
 </svg>
 """
-    Path(__file__).with_name("terminal.svg").write_text(svg, encoding="utf-8")
+    svg_path.write_text(svg, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    generate_svg()
+    parser = argparse.ArgumentParser(description="Generate the profile terminal SVG.")
+    parser.add_argument("--if-stats-changed", action="store_true", help="Skip generation when public GitHub stats match the existing image.")
+    args = parser.parse_args()
+    generate_svg(if_stats_changed=args.if_stats_changed)
