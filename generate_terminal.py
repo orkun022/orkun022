@@ -88,7 +88,7 @@ def calculate_uptime(birth_date, now):
     return f"{years}y {elapsed.days}d {hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
-def stats_match(svg_path, stats_lines):
+def snapshot_is_current(svg_path, stats_lines, now):
     namespaces = {"svg": "http://www.w3.org/2000/svg"}
     try:
         text_elements = ElementTree.parse(svg_path).findall("svg:text", namespaces)
@@ -99,7 +99,10 @@ def stats_match(svg_path, stats_lines):
         element.text: element.findtext("svg:tspan", namespaces=namespaces)
         for element in text_elements
     }
-    return all(current_values.get(f"{label}: ") == value for label, value in stats_lines)
+    last_sync = current_values.get("Last Sync: ") or ""
+    return last_sync.startswith(f"{now.date().isoformat()} ") and all(
+        current_values.get(f"{label}: ") == value for label, value in stats_lines
+    )
 
 
 def generate_svg(if_stats_changed=False):
@@ -109,10 +112,10 @@ def generate_svg(if_stats_changed=False):
         ("Stars", f"{stars} ★ | {followers} followers"),
     )
     svg_path = Path(__file__).with_name("terminal.svg")
-    if if_stats_changed and stats_match(svg_path, stats_lines):
+    now = datetime.now(timezone.utc)
+    if if_stats_changed and snapshot_is_current(svg_path, stats_lines, now):
         return
 
-    now = datetime.now(timezone.utc)
     display_name = html.escape(DISPLAY_NAME)
     lines = [
         ("OS", OS_INFO),
@@ -169,6 +172,6 @@ def generate_svg(if_stats_changed=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate the profile terminal SVG.")
-    parser.add_argument("--if-stats-changed", action="store_true", help="Skip generation when public GitHub stats match the existing image.")
+    parser.add_argument("--if-stats-changed", action="store_true", help="Skip generation when today’s snapshot already has the current GitHub stats.")
     args = parser.parse_args()
     generate_svg(if_stats_changed=args.if_stats_changed)
