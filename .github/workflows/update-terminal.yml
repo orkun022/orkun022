@@ -3,7 +3,7 @@ name: Update Live Linux Terminal
 on:
   schedule:
     - cron: "0 0 * * *"
-    - cron: "7,22,37,52 * * * *"
+    - cron: "2-57/5 * * * *"
   workflow_dispatch:
   push:
     branches:
@@ -36,7 +36,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TERMINAL_BIRTH_DATE: ${{ secrets.TERMINAL_BIRTH_DATE }}
-          STATS_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule == '7,22,37,52 * * * *' }}
+          STATS_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule == '2-57/5 * * * *' }}
         run: |
           if [[ "$STATS_ONLY" == "true" ]]; then
             python generate_terminal.py --if-stats-changed
