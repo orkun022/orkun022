@@ -12,8 +12,8 @@ I build projects that turn data into understandable results — from URL analysi
 
 <div align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/orkun022/orkun022@6a43126edc81b2b32700c45c7cba4fede99d6939/terminal.png" />
-    <img src="https://cdn.jsdelivr.net/gh/orkun022/orkun022@6a43126edc81b2b32700c45c7cba4fede99d6939/terminal-animated.png" alt="Live Linux Terminal" width="100%" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/orkun022/orkun022@616accfaa28dd57627b52f413e6af6dc52a21904/terminal.png" />
+    <img src="https://cdn.jsdelivr.net/gh/orkun022/orkun022@616accfaa28dd57627b52f413e6af6dc52a21904/terminal-animated.png" alt="Live Linux Terminal" width="100%" />
   </picture>
 </div>
 
