@@ -11,7 +11,9 @@ I build projects that turn data into understandable results — from URL analysi
 </div>
 
 <div align="center">
-  <img src="./terminal.svg" alt="Live Linux Terminal" width="100%" />
+  <a href="./terminal.svg" title="Open the animated terminal">
+    <img src="./terminal.png" alt="Live Linux Terminal" width="100%" />
+  </a>
 </div>
 
 ## Selected projects

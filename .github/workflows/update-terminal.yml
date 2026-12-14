@@ -30,17 +30,24 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Generate Terminal SVG
+      - name: Install PNG renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends inkscape
+
+      - name: Generate terminal images
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TERMINAL_BIRTH_DATE: ${{ secrets.TERMINAL_BIRTH_DATE }}
-        run: python generate_terminal.py
+        run: |
+          python generate_terminal.py
+          inkscape terminal.svg --export-area-page --export-width=1680 --export-filename=terminal.png
 
-      - name: Commit and push updated SVG
+      - name: Commit and push updated terminal images
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add terminal.svg
+          git add terminal.svg terminal.png
           if ! git diff --cached --quiet; then
             git commit -m "chore: update live terminal stats"
             git push origin HEAD:master
