@@ -30,10 +30,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install PNG renderer
+      - name: Install image tools
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends inkscape
+          sudo apt-get install --yes --no-install-recommends ffmpeg inkscape
 
       - name: Generate terminal images
         env:
@@ -43,11 +43,18 @@ jobs:
           python generate_terminal.py
           inkscape terminal.svg --export-area-page --export-width=1680 --export-filename=terminal.png
 
+          frames="$(mktemp -d)"
+          trap 'rm -rf "$frames"' EXIT
+          cp terminal.png "$frames/frame-1.png"
+          inkscape terminal.svg --actions="select-by-id:terminal-cursor;delete-selection;export-area-page;export-width:1680;export-filename:$frames/frame-2.png;export-do"
+          ffmpeg -hide_banner -loglevel error -y -framerate 20/11 -i "$frames/frame-%d.png" \
+            -plays 0 -f apng terminal-animated.png
+
       - name: Commit and push updated terminal images
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add terminal.svg terminal.png
+          git add terminal.svg terminal.png terminal-animated.png
           if ! git diff --cached --quiet; then
             git commit -m "chore: update live terminal stats"
             git push origin HEAD:master

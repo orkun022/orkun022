@@ -12,7 +12,8 @@ I build projects that turn data into understandable results — from URL analysi
 
 <div align="center">
   <picture>
-    <img src="./terminal.png" alt="Live Linux Terminal" width="100%" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="./terminal.png" />
+    <img src="./terminal-animated.png" alt="Live Linux Terminal" width="100%" />
   </picture>
 </div>
 

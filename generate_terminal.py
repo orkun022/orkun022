@@ -138,7 +138,7 @@ def generate_svg():
   <text x="310" y="107" class="muted">-------------------------</text>
   {info_svg}
   <text x="35" y="405" class="prompt">{display_name}:~$ <tspan class="value">{cmd}</tspan></text>
-  <rect x="{41 + round((len(DISPLAY_NAME) + 4 + len(cmd)) * 8.43)}" y="392" width="9" height="16" class="cursor"/>
+  <rect x="{41 + round((len(DISPLAY_NAME) + 4 + len(cmd)) * 8.43)}" y="392" width="9" height="16" id="terminal-cursor" class="cursor"/>
 </svg>
 """
     Path(__file__).with_name("terminal.svg").write_text(svg, encoding="utf-8")
