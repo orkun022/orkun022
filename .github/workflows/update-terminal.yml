@@ -67,13 +67,37 @@ jobs:
           ffmpeg -hide_banner -loglevel error -y -framerate 20/11 -i "$frames/frame-%d.png" \
             -plays 0 -f apng terminal-animated.png
 
-      - name: Commit and push updated terminal images
+      - name: Publish terminal images and refresh profile links
         if: steps.terminal.outputs.changed == 'true'
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add terminal.svg terminal.png terminal-animated.png
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: update live terminal stats"
-            git push origin HEAD:master
+          if git diff --cached --quiet; then
+            exit 0
           fi
+
+          git commit -m "chore: update live terminal stats"
+          image_commit="$(git rev-parse HEAD)"
+          # A new URL lets GitHub load the latest image without reusing a cached copy.
+          python - "$image_commit" <<'PY'
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          readme = Path("README.md")
+          content = readme.read_text(encoding="utf-8")
+          cdn = f"https://cdn.jsdelivr.net/gh/{os.environ['GITHUB_REPOSITORY']}@"
+          for filename in ("terminal.png", "terminal-animated.png"):
+              pattern = rf'{re.escape(cdn)}[0-9a-f]{{40}}/{re.escape(filename)}(?=")'
+              url = f"{cdn}{sys.argv[1]}/{filename}"
+              content, matches = re.subn(pattern, url, content)
+              if matches != 1:
+                  raise SystemExit(f"Expected one README image URL for {filename}")
+
+          readme.write_text(content, encoding="utf-8")
+          PY
+          git add README.md
+          git commit -m "chore: refresh terminal image URLs"
+          git push origin HEAD:master
